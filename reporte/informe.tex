@@ -1,0 +1,299 @@
+% =============================================================================
+% INFORME TÉCNICO — KOPEPOD / Análisis de accidentes por capas (M25-A2)
+% Compilar (desde esta carpeta): pdflatex informe.tex && pdflatex informe.tex
+% Figuras: figuras/*.png (exportadas desde las capturas .heic del autor)
+% =============================================================================
+\documentclass[11pt,a4paper,openany]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=2.5cm,bottom=3cm}
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=cyan!70!black,
+  citecolor=green!50!black,
+  pdftitle={KOPEPOD — Arquitectura por capas para análisis de accidentes},
+  pdfauthor={Leobardo de Jesús Carbajal (A01772464)},
+}
+
+\usepackage{listings}
+\lstdefinestyle{py}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{gray!60},
+  stringstyle=\color{green!40!black},
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  frameround=tttt,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  tabsize=4,
+  xleftmargin=1.5em,
+  framexleftmargin=1.2em,
+  extendedchars=true,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+    {¿}{{\textquestiondown}}1 {¡}{{\textexclamdown}}1,
+}
+\lstset{style=py}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shadows}
+
+\title{%
+  \vspace{-1cm}
+  {\Huge\textbf{KOPEPOD}}\\[0.4em]
+  {\LARGE Sistema de consultas estadísticas sobre accidentes}\\[0.2em]
+  {\large Arquitectura en cuatro capas con generación de SQL asistida por IA}\\[1em]
+  \includegraphics[width=0.82\linewidth,keepaspectratio]{presentacion.png}
+}
+\author{%
+  \textbf{Leobardo de Jesús Carbajal}\\[0.2em]
+  \textbf{Matrícula:} A01772464\\[0.45em]
+  \textbf{Institución:} Tecnológico de Monterrey, Campus Toluca\\[0.25em]
+  \textbf{Materia:} Desarrollo de software \quad | \quad \textbf{Curso / evidencia:} TC3005B · M25-A2\\[0.35em]
+  \textbf{Fecha:} \today
+}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\newpage
+\thispagestyle{plain}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% -----------------------------------------------------------------------------
+\chapter{Introducción}
+El análisis de grandes volúmenes de datos de accidentes requiere separar \textbf{qué pregunta el usuario}, \textbf{cómo debe interpretarse a nivel de negocio}, \textbf{cómo se traduce a consulta declarativa} y \textbf{cómo se ejecuta de forma segura} en el motor de base de datos. KOPEPOD materializa esa separación en módulos independientes bajo el directorio \texttt{LIBS/}, coordinados por un único punto de entrada (\texttt{main.py}).
+
+\section{Alcance}
+El sistema responde a cuatro preguntas predefinidas (estado con más accidentes, influencia día/noche, horas punta, día de la semana). La tabla concreta y columnas dependen del esquema MySQL del usuario (p.\,ej.\ \texttt{accidentes\_data}).
+
+% -----------------------------------------------------------------------------
+\chapter{Marco conceptual}
+\section{Arquitectura en capas}
+Cada capa posee una responsabilidad única (principio de \textit{Single Responsibility}). La información fluye en secuencia entre capas adyacentes, conservando contratos claros entre presentación, reglas de negocio, generación de consulta y ejecución.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.9cm and 1.2cm,
+  box/.style={rectangle, draw=black!55, rounded corners=4pt, minimum width=3.6cm, minimum height=1.05cm, align=center, fill=white, drop shadow},
+  arr/.style={-{Latex[length=2.5mm]}, thick},
+]
+\node[box, fill=cyan!8] (P) {\textbf{Presentación}\\\small CLI / Rich};
+\node[box, fill=yellow!12, right=of P] (N) {\textbf{Negocios}\\\small metadatos};
+\node[box, fill=green!10, right=of N] (R) {\textbf{Persistencia}\\\small IA $\rightarrow$ SQL};
+\node[box, fill=magenta!8, right=of R] (B) {\textbf{Base de datos}\\\small MySQL};
+\draw[arr] (P) -- node[above, font=\footnotesize] {salida} (N);
+\draw[arr] (N) -- node[above, font=\footnotesize] {salida} (R);
+\draw[arr] (R) -- node[above, font=\footnotesize] {salida} (B);
+\node[below=0.35cm of N, font=\footnotesize, text width=12cm, align=center]
+  {El usuario percibe principalmente la capa de presentación y el resultado tabular final; las capas internas encapsulan decisión de negocio, traducción a SQL y acceso a datos.};
+\end{tikzpicture}
+\caption{Flujo lógico entre capas del sistema KOPEPOD.}
+\label{fig:capas}
+\end{figure}
+
+\section{Tecnologías empleadas}
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}llp{7cm}@{}}
+\toprule
+\textbf{Componente} & \textbf{Tecnología} & \textbf{Rol} \\
+\midrule
+Runtime & Python 3.10+ & Lenguaje de implementación \\
+CLI & Rich & Tablas, paneles, reglas, resaltado de SQL \\
+Persistencia / IA & OpenAI API (\texttt{openai}) & Generación de \texttt{SELECT} para MySQL \\
+Conector DB & PyMySQL & Conexión y consultas parametrizadas \\
+Configuración & python-dotenv & Carga de \texttt{.env} sin hardcodear secretos \\
+Orquestación & argparse & Subcomando principal \texttt{completo} \\
+\bottomrule
+\end{tabular}
+\caption{Stack tecnológico principal.}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\chapter{Requisitos y configuración}
+\section{Variables de entorno}
+Las credenciales no deben versionarse. Utilizar archivo \texttt{.env} en la raíz del proyecto (plantilla \texttt{.env.example}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lp{8.5cm}@{}}
+\toprule
+\textbf{Variable} & \textbf{Descripción} \\
+\midrule
+\texttt{MYSQL\_HOST}, \texttt{MYSQL\_PORT} & Host y puerto del servidor MySQL \\
+\texttt{MYSQL\_USER}, \texttt{MYSQL\_PASSWORD} & Autenticación \\
+\texttt{MYSQL\_DATABASE} & Base de datos (p.\,ej.\ \texttt{accidentes}) \\
+\texttt{OPENAI\_API\_KEY} & Clave para la capa de persistencia \\
+\texttt{OPENAI\_MODEL} & (Opcional) modelo, p.\,ej.\ \texttt{gpt-4o-mini} \\
+\texttt{KOPEPOD\_NO\_ANIM} & (Opcional) desactiva intro animada en presentación \\
+\bottomrule
+\end{tabular}
+\caption{Variables típicas del entorno.}
+\end{table}
+
+\section{Instalación}
+\begin{lstlisting}[language=bash, basicstyle=\ttfamily\small, frame=single]
+conda activate tc3005b
+cd ruta/al/proyecto/M25-A2
+pip install -r requirements.txt
+\end{lstlisting}
+
+% -----------------------------------------------------------------------------
+\chapter{Diseño e implementación por capas}
+\section{Capa de presentación (\texttt{LIBS/Presentacion.py})}
+\textbf{Responsabilidad:} capturar la intención del usuario mediante menú interactivo en consola.
+
+\textbf{Detalles de experiencia:} animación introductoria opcional (estrellas) antes del menú; tema \texttt{Rich} personalizado; tabla de las cuatro preguntas de negocio.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,keepaspectratio]{presentacion.png}
+\caption{Interfaz de presentación: menú KOPEPOD en terminal (\texttt{presentacion.png}).}
+\label{fig:menu}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,keepaspectratio]{presentacionResultado.png}
+\caption{Vista de consola tras la selección y el procesamiento: resultados y mensajes de la experiencia de usuario (\texttt{presentacionResultado.png}).}
+\label{fig:presentacion-resultado}
+\end{figure}
+
+\section{Capa de negocios (\texttt{LIBS/Negocios.py})}
+\textbf{Responsabilidad:} transformar la elección del usuario en \textbf{metadatos} de análisis (intención, dimensiones, agregaciones sugeridas, límites, notas de procesamiento).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,keepaspectratio]{negocios.png}
+\caption{Evidencia asociada a la capa de negocios: metadatos y trazas en consola (\texttt{negocios.png}).}
+\label{fig:negocios}
+\end{figure}
+
+\section{Capa de persistencia (\texttt{LIBS/Persistencia.py})}
+\textbf{Responsabilidad:} invocar el modelo vía API con el \textbf{esquema real} obtenido por introspección (\texttt{INFORMATION\_SCHEMA}) y la metadata de negocio; producir un \texttt{SELECT} válido para MySQL.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,keepaspectratio]{persistencia.png}
+\caption{Persistencia: generación o inspección del SQL y mensajes del pipeline (\texttt{persistencia.png}).}
+\label{fig:persistencia}
+\end{figure}
+
+\section{Capa de base de datos (\texttt{LIBS/BaseDatos.py})}
+\textbf{Responsabilidad:} ejecutar exclusivamente consultas \texttt{SELECT} (validación en aplicación) y devolver columnas y filas listas para mostrarse en la CLI.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,keepaspectratio]{BaseDeDatos.png}
+\caption{Capa de base de datos: tabla de resultados y contexto de ejecución (\texttt{BaseDeDatos.png}).}
+\label{fig:basedatos}
+\end{figure}
+
+% -----------------------------------------------------------------------------
+\chapter{Orquestador (\texttt{main.py})}
+\section{Uso principal: \texttt{completo}}
+El usuario ejecuta \texttt{python main.py completo}. El programa muestra la configuración de conexión a MySQL, guía la presentación (menú de preguntas), despliega en consola las trazas numeradas de negocio y persistencia (incluido el \texttt{SELECT} generado), ejecuta la consulta y presenta la tabla de resultados con \texttt{Rich}. La opción \texttt{--quiet} omite las trazas intermedias y deja solo lo esencial.
+
+\begin{lstlisting}[language=bash, basicstyle=\ttfamily\small, frame=single]
+python main.py completo
+python main.py completo --quiet
+\end{lstlisting}
+
+\lstinputlisting[
+  style=py,
+  firstline=139,
+  lastline=190,
+  caption={Extracto de \texttt{main.py}: función \texttt{cmd\_completo} (flujo extremo a extremo).},
+]{../main.py}
+
+% -----------------------------------------------------------------------------
+\chapter{Pruebas y trazabilidad}
+\section{Matriz de pruebas sugerida}
+\begin{longtable}{@{}p{3.2cm}p{5cm}p{6.5cm}@{}}
+\toprule
+\textbf{Prueba} & \textbf{Comando / acción} & \textbf{Resultado esperado} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{c}{\small\itshape (continúa)} \\
+\toprule
+\endhead
+\midrule
+\endfoot
+Flujo completo & \texttt{python main.py completo} & Menú, trazas 0--4, tabla final \\
+Salida mínima & \texttt{python main.py completo --quiet} & Menú y tabla final, sin trazas detalladas \\
+Corroboración SQL & Copiar el \texttt{SELECT} del paso 3 (persistencia) al cliente MySQL & Mismas filas que la tabla final de la aplicación \\
+\bottomrule
+\caption{Matriz básica de verificación.}
+\end{longtable}
+
+% -----------------------------------------------------------------------------
+\chapter{Conclusiones y trabajo futuro}
+Se logró una separación clara de responsabilidades alineada con la práctica de \textit{clean layering}. Como trabajo futuro: caché de esquema, pruebas unitarias con \texttt{pytest}, internacionalización de la CLI, y modo de respaldo sin API para entornos restringidos.
+
+% -----------------------------------------------------------------------------
+\appendix
+\chapter{Estructura del repositorio}
+\begin{verbatim}
+M25-A2/
+  main.py              # Orquestador (argparse)
+  requirements.txt
+  .env.example
+  LIBS/
+    __init__.py
+    Presentacion.py
+    Negocios.py
+    Persistencia.py
+    BaseDatos.py
+  reporte/
+    informe.tex
+    figuras/           # Capturas: presentacion.png, negocios.png, etc.
+\end{verbatim}
+
+\chapter{Extracto de persistencia (API)}
+\lstinputlisting[
+  style=py,
+  firstline=1,
+  lastline=55,
+  caption={Cabecera y funciones principales de \texttt{Persistencia.py}.},
+]{../LIBS/Persistencia.py}
+
+\chapter{Glosario breve}
+\begin{description}
+  \item[Introspección] Lectura automática de tablas y columnas desde MySQL.
+  \item[CLI] Interfaz de línea de comandos.
+  \item[Orquestador] Módulo \texttt{main.py} que ejecuta el flujo \texttt{completo} llamando en secuencia a los cuatro módulos.
+\end{description}
+
+\end{document}

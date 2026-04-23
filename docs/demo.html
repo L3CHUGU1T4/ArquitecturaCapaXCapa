@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KOPEPOD — Demo de funcionalidad</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #0d0d12; color: #e8e8ef; font-family: system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+    header { padding: 1rem 1.25rem; text-align: center; max-width: 56rem; }
+    h1 { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.35rem; }
+    p { margin: 0; font-size: 0.85rem; opacity: 0.85; }
+    .frame { width: min(960px, 100%); flex: 1; display: flex; align-items: stretch; padding: 0 0.5rem 1.5rem; box-sizing: border-box; }
+    iframe { flex: 1; width: 100%; min-height: min(54vh, 520px); border: 0; border-radius: 10px; background: #000; }
+    code { background: #1a1a24; padding: 0.1em 0.35em; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>KOPEPOD — video de funcionalidad</h1>
+    <p>Autoplay con audio en silencio (política de los navegadores). Sustituye <code>TU_VIDEO_ID</code> en este archivo por el ID de tu video en YouTube (los 11 caracteres de <code>watch?v=</code>).</p>
+  </header>
+  <div class="frame">
+    <!-- Reemplaza TU_VIDEO_ID por tu ID real, ej. dQw4w9WgXcQ -->
+    <iframe
+      src="https://www.youtube.com/embed/TU_VIDEO_ID?autoplay=1&mute=1&rel=0&playsinline=1"
+      title="Demo KOPEPOD"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen
+      loading="eager"
+    ></iframe>
+  </div>
+</body>
+</html>

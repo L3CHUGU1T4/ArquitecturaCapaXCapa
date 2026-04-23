@@ -1,0 +1,23 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+.DS_Store
+
+# Salidas locales del flujo por capas (se regeneran con main.py capa … -o)
+salida.json
+negocios.json
+sql.json
+resultado.json
+
+# LaTeX (reporte/)
+reporte/*.aux
+reporte/*.log
+reporte/*.out
+reporte/*.toc
+reporte/*.lof
+reporte/*.lot
+reporte/*.synctex.gz
+reporte/*.fdb_latexmk
+reporte/*.fls
