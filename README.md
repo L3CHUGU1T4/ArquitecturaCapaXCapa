@@ -1,5 +1,15 @@
 # KOPEPOD
 
+## Demo en video
+
+Miniatura del **Short** de KOPEPOD (clic abre YouTube con autoplay). Enlace directo: [youtube.com/shorts/R34-l45R1Yg](https://youtube.com/shorts/R34-l45R1Yg).
+
+[![Demo KOPEPOD — clic para ver el video](https://img.youtube.com/vi/R34-l45R1Yg/hqdefault.jpg)](https://www.youtube.com/watch?v=R34-l45R1Yg&autoplay=1)
+
+*(GitHub no reproduce video embebido en el README; si cambias de video, sustituye el ID `R34-l45R1Yg` en esta línea y en [`docs/demo.html`](docs/demo.html).)*
+
+---
+
 Aplicación de consola (**Python**) para consultas estadísticas sobre una base de datos de **accidentes** en **MySQL**, con arquitectura en cuatro módulos (presentación, negocios, persistencia con **OpenAI**, base de datos) y orquestación en `main.py`.
 
 **Repositorio:** [https://github.com/L3CHUGU1T4/ArquitecturaCapaXCapa](https://github.com/L3CHUGU1T4/ArquitecturaCapaXCapa)
@@ -8,20 +18,6 @@ Aplicación de consola (**Python**) para consultas estadísticas sobre una base 
 git clone https://github.com/L3CHUGU1T4/ArquitecturaCapaXCapa.git
 cd ArquitecturaCapaXCapa
 ```
-
----
-
-## Demo en video (autoplay)
-
-GitHub **no reproduce** video embebido con autoplay dentro del README. Para ver la demo con **autoplay** (YouTube, silenciado al inicio por política del navegador):
-
-1. Edita [`docs/demo.html`](docs/demo.html) y sustituye `TU_VIDEO_ID` por el ID de tu video (los 11 caracteres de la URL `youtube.com/watch?v=...`).
-2. Abre el archivo en tu navegador:
-   - **macOS:** `open docs/demo.html`
-   - **Windows:** doble clic en `docs/demo.html`
-   - **Linux:** `xdg-open docs/demo.html`
-
-Opcional: con **GitHub Pages** activado en el repo, la misma página quedaría en una URL pública (ruta típica: `https://l3chugu1t4.github.io/ArquitecturaCapaXCapa/docs/demo.html`).
 
 ---
 
